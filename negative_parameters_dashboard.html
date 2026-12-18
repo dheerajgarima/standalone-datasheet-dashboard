@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Branch Negative Parameters Dashboard</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1d2433; --muted:#5d6778; --line:#e2e6ec;
+    --liab:#0a6ebd; --asset:#123a63; --neg:#d9480f; --neg-soft:#fde3d3; --pos:#2f9e44; --pos-soft:#d8f2dd;
+    --hi:#c92a2a;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#11151c; --card:#1a2029; --ink:#e6e9ee; --muted:#9aa4b2; --line:#2b3340;
+      --neg-soft:#4a2516; --pos-soft:#173a22; --asset:#5b8fc7; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{padding:20px 28px 8px}
+  h1{margin:0;font-size:22px}
+  .sub{color:var(--muted);margin-top:4px}
+  main{padding:12px 28px 40px;display:grid;gap:16px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .kpi .l{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .kpi .v{font-size:26px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums}
+  .kpi .d{color:var(--muted);font-size:12px;margin-top:2px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+  .card h2{margin:0 0 2px;font-size:15px}
+  .card .hint{color:var(--muted);font-size:12px;margin-bottom:10px}
+  svg text{fill:var(--ink);font-size:11px}
+  svg .muted{fill:var(--muted)}
+  .bar{cursor:pointer}
+  .bar:hover{opacity:.8}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+  input[type=search],select{padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit}
+  button{padding:7px 12px;border:1px solid var(--line);border-radius:6px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+  button:hover{border-color:var(--liab)}
+  label.chk{display:flex;gap:6px;align-items:center;color:var(--muted)}
+  .tablewrap{overflow-x:auto}
+  table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+  th,td{border:1px solid var(--line);padding:6px 8px;text-align:right;white-space:nowrap}
+  th{font-size:12px;cursor:pointer;user-select:none;background:var(--card);position:sticky;top:0}
+  th.grp{cursor:default;color:#fff;text-align:center;font-size:13px}
+  th.grp.l{background:var(--liab)} th.grp.a{background:var(--asset)}
+  td:first-child,th:first-child{text-align:left}
+  td.neg{background:var(--neg-soft);color:var(--neg);font-weight:600}
+  td.pos{background:var(--pos-soft);color:var(--pos);font-weight:600}
+  td.gap{font-weight:700;text-align:center}
+  tr.sel td{outline:2px solid var(--liab);outline-offset:-2px}
+  tbody tr{cursor:pointer}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted);flex-wrap:wrap}
+  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+  .tip{position:fixed;pointer-events:none;background:#1d2433;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;opacity:0;transition:opacity .1s;z-index:9;max-width:260px}
+  footer{color:var(--muted);font-size:12px;padding:0 28px 24px}
+  @media print{ .controls,button{display:none} body{background:#fff} .card,.kpi{break-inside:avoid} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Branch Negative Parameters Dashboard</h1>
+  <div class="sub">Liability &amp; Asset parameter movement by branch · Negative or zero = gap · GAP NO = number of parameters in gap (out of 12)</div>
+</header>
+
+<main>
+  <section class="kpis" id="kpis"></section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>GAP NO by branch</h2>
+      <div class="hint">Count of negative parameters per branch. Click a bar to see that branch's detail.</div>
+      <div id="gapChart"></div>
+    </div>
+    <div class="card">
+      <h2>Branches negative, by parameter</h2>
+      <div class="hint">How many of the branches are in shortfall on each parameter.</div>
+      <div class="legend"><span><span class="sw" style="background:var(--liab)"></span>Liability</span><span><span class="sw" style="background:var(--asset)"></span>Assets</span></div>
+      <div id="paramCountChart"></div>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Branch detail: <span id="branchName"></span></h2>
+      <div class="hint">All 12 parameters for the selected branch. Pick another from the list, chart or table.</div>
+      <div class="controls"><select id="branchSel"></select></div>
+      <div id="branchChart"></div>
+    </div>
+    <div class="card">
+      <h2>Total shortfall, by parameter</h2>
+      <div class="hint">Sum of negative values across all branches, with the largest contributor named.</div>
+      <div class="controls">
+        <label class="chk"><input type="checkbox" id="exclOutlier"> Exclude 39400-NEW FATEHPUR (large outlier)</label>
+      </div>
+      <div id="shortfallChart"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Parameter heatmap</h2>
+    <div class="hint">Click a column header to sort; click a row to view that branch above.</div>
+    <div class="controls">
+      <input type="search" id="search" placeholder="Search branch…">
+      <select id="minGap">
+        <option value="0">All GAP NO</option>
+        <option value="6">GAP NO ≥ 6</option>
+        <option value="7">GAP NO ≥ 7</option>
+        <option value="8">GAP NO ≥ 8</option>
+        <option value="10">GAP NO ≥ 10</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="negOnly"> Show negatives only</label>
+      <button id="csvBtn">Download CSV</button>
+      <button onclick="window.print()">Print</button>
+    </div>
+    <div class="tablewrap"><table id="tbl"></table></div>
+  </section>
+</main>
+<footer>Data is embedded in this file — no database, server or internet connection needed. Open in any modern browser.</footer>
+<div class="tip" id="tip"></div>
+
+<script>
+/* ===== Embedded data (from negative_parameters datasheet) ===== */
+const LIAB = ["T Deposit","RTD","Saving","Retail SB","CD","Retail CD","CASA","Retail CASA"];
+const ASSET = ["Adv","Retail","MSME","Agri"];
+const PARAMS = LIAB.concat(ASSET);
+const RAW = [
+ ["05851-UDAIPUR",[-9.96,1.47,-6.69,-6.70,-4.75,-0.23,-11.44,-6.93,-6.12,-0.31,-8.80,-0.96],11],
+ ["66240-SAGWARA",[0.23,0.80,-0.30,-0.34,-0.28,-0.35,-0.57,-0.68,-1.91,-0.59,-0.11,-0.44],10],
+ ["12732-MANDIA ROAD, PALI",[-3.55,-0.88,-1.99,-2.01,-0.69,0.16,-2.68,-1.85,1.65,1.93,-0.80,0.18],8],
+ ["15472-JAMOLA",[-0.27,0.61,-0.74,-0.75,-0.13,0.00,-0.87,-0.76,0.89,0.29,-0.16,0.60],8],
+ ["18941-TITARDI",[-0.45,0.08,-0.34,-0.96,-0.19,-0.22,-0.53,-1.18,0.55,0.69,0.79,-0.08],8],
+ ["31010-UDAIPUR MAIN",[-13.56,-15.27,-8.66,-1.70,10.38,0.83,1.72,-0.87,-4.69,-1.99,-4.10,0.31],8],
+ ["41430-BANSWARA MAIN",[1.00,5.58,-4.13,-3.63,-0.46,-0.45,-4.58,-4.08,-6.52,-1.68,0.49,0.40],8],
+ ["59160-PALI - MAIN",[-0.92,0.98,-1.79,-2.19,-0.12,-0.01,-1.91,-2.20,1.91,1.82,2.42,-0.45],8],
+ ["74140-PRATAPGARH",[-1.10,0.43,0.39,0.17,-1.92,-1.94,-1.53,-1.77,-0.93,0.48,-0.43,-1.17],8],
+ ["43340-NAVAGAON",[0.05,0.71,0.10,0.21,-0.75,-0.75,-0.66,-0.55,-0.48,0.56,-0.08,-1.03],7],
+ ["74150-SANCHORE",[-0.93,-0.38,-0.97,-0.97,0.41,0.39,-0.56,-0.58,1.59,1.44,-0.24,0.41],7],
+ ["15392-SIROHI",[-3.92,-2.53,0.24,0.14,-2.11,-0.21,-1.87,-0.07,2.76,2.89,0.65,0.13],6],
+ ["18612-NIMBAHERA",[0.01,0.98,-0.70,-0.63,-0.27,-0.09,-0.96,-0.72,15.01,1.79,9.72,3.90],6],
+ ["39400-NEW FATEHPUR, UDAIPUR",[-133.63,1.24,2.44,0.87,-1.50,0.00,0.95,0.87,-41.67,24.93,-68.25,-0.05],6],
+ ["41440-BADNORE",[1.11,1.91,-0.17,-0.17,-0.63,-0.20,-0.80,-0.37,0.79,0.31,0.19,0.18],6],
+ ["54530-GANDHI NAGAR, BHILWARA",[-8.17,2.85,1.57,1.36,-12.59,0.39,-11.02,1.75,-3.59,-5.52,2.45,-0.09],6],
+ ["92560-UDAIPOLE",[1.74,1.92,-0.11,-0.14,-0.08,-0.07,-0.19,-0.21,3.54,3.50,0.09,0.02],6]
+];
+const DATA = RAW.map(([b,v,g])=>({branch:b, vals:v, gap:g}));
+
+/* ===== Helpers ===== */
+const $ = id => document.getElementById(id);
+const isGap = v => v <= 0; // sheet counts 0.00 as a gap
+const fmt = n => (n<0?"−":"")+Math.abs(n).toFixed(2);
+const NS = "http://www.w3.org/2000/svg";
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function el(tag, attrs={}, text){ const e=document.createElementNS(NS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); if(text!=null) e.textContent=text; return e; }
+const tip = $("tip");
+function showTip(ev, html){ tip.innerHTML=html; tip.style.opacity=1; tip.style.left=(ev.clientX+12)+"px"; tip.style.top=(ev.clientY+12)+"px"; }
+function hideTip(){ tip.style.opacity=0; }
+function bindTip(node, html){ node.addEventListener("mousemove",e=>showTip(e,html)); node.addEventListener("mouseleave",hideTip); }
+function gapColor(g){ return g>=10?"#c92a2a":g>=8?"#e8590c":g>=7?"#f08c00":"#f59f00"; }
+let selected = DATA[0].branch;
+
+/* ===== KPIs ===== */
+function renderKPIs(){
+  const totalNeg = DATA.reduce((s,d)=>s+d.vals.filter(isGap).length,0);
+  const cells = DATA.length*PARAMS.length;
+  const worst = DATA.reduce((a,b)=>b.gap>a.gap?b:a);
+  let minV={v:Infinity}; DATA.forEach(d=>d.vals.forEach((v,i)=>{ if(v<minV.v) minV={v,b:d.branch,p:PARAMS[i]}; }));
+  const perParam = PARAMS.map((p,i)=>({p,n:DATA.filter(d=>isGap(d.vals[i])).length}));
+  const topP = perParam.reduce((a,b)=>b.n>a.n?b:a);
+  const high = DATA.filter(d=>d.gap>=8).length;
+  const k = [
+    ["Branches", DATA.length, "in the datasheet"],
+    ["Negative cells", totalNeg, `${(totalNeg/cells*100).toFixed(0)}% of ${cells} branch-parameter values`],
+    ["Branches with GAP ≥ 8", high, "8 or more of 12 parameters negative"],
+    ["Highest GAP NO", worst.gap, worst.branch],
+    ["Most common gap", topP.p, `${topP.n} of ${DATA.length} branches negative`],
+    ["Largest single shortfall", fmt(minV.v), `${minV.b} · ${minV.p}`]
+  ];
+  $("kpis").innerHTML = k.map(([l,v,d])=>`<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="d">${d}</div></div>`).join("");
+}
+
+/* ===== Horizontal bar chart (generic) ===== */
+function hbar(container, rows, opts){
+  // rows: {label, value, color, tip, onClick, bold}
+  const W = container.clientWidth || 500, rowH = opts.rowH||22, padL = opts.padL||190, padR = 60, padT = 8;
+  const H = padT + rows.length*rowH + 24;
+  const min = Math.min(0, ...rows.map(r=>r.value)), max = Math.max(0, ...rows.map(r=>r.value));
+  const span = (max-min)||1, plotW = W-padL-padR;
+  const gutter = min<0 ? 52 : 0; const x = v => padL + gutter + (v-min)/span*(plotW-gutter);
+  const svg = el("svg",{width:W,height:H,viewBox:`0 0 ${W} ${H}`,role:"img"});
+  if(min<0 && max>0) svg.appendChild(el("line",{x1:x(0),x2:x(0),y1:padT-4,y2:H-20,stroke:css("--muted"),"stroke-width":1}));
+  rows.forEach((r,i)=>{
+    const y = padT + i*rowH;
+    const t = el("text",{x:padL-8,y:y+rowH/2+4,"text-anchor":"end","font-weight":r.bold?"700":"400"}, r.label);
+    svg.appendChild(t);
+    const x0 = x(Math.min(0,r.value)), x1 = x(Math.max(0,r.value));
+    const rect = el("rect",{x:x0,y:y+3,width:Math.max(1,x1-x0),height:rowH-6,rx:3,fill:r.color,class:"bar"});
+    if(r.tip) bindTip(rect, r.tip);
+    if(r.onClick){ rect.addEventListener("click", r.onClick); t.style.cursor="pointer"; t.addEventListener("click", r.onClick); }
+    svg.appendChild(rect);
+    const lbl = opts.valueFmt ? opts.valueFmt(r.value) : r.value;
+    svg.appendChild(el("text",{x: r.value<0 ? x0-4 : x1+4, y:y+rowH/2+4, "text-anchor": r.value<0?"end":"start", class:"muted"}, lbl));
+  });
+  container.innerHTML=""; container.appendChild(svg);
+}
+
+function renderGapChart(){
+  const rows = [...DATA].sort((a,b)=>b.gap-a.gap).map(d=>({
+    label:d.branch, value:d.gap, color:gapColor(d.gap), bold:d.branch===selected,
+    tip:`<b>${d.branch}</b><br>GAP NO: ${d.gap} of 12<br>Negative: ${PARAMS.filter((p,i)=>isGap(d.vals[i])).join(", ")}`,
+    onClick:()=>selectBranch(d.branch)
+  }));
+  hbar($("gapChart"), rows, {padL:200});
+}
+
+function renderParamCount(){
+  const rows = PARAMS.map((p,i)=>{
+    const negs = DATA.filter(d=>isGap(d.vals[i]));
+    return {label:p, value:negs.length, color: i<LIAB.length?css("--liab"):css("--asset"),
+      tip:`<b>${p}</b> (${i<LIAB.length?"Liability":"Assets"})<br>${negs.length} of ${DATA.length} branches negative`};
+  });
+  hbar($("paramCountChart"), rows, {padL:100, rowH:24});
+}
+
+function renderShortfall(){
+  const excl = $("exclOutlier").checked;
+  const ds = DATA.filter(d=>!(excl && d.branch.startsWith("39400")));
+  const rows = PARAMS.map((p,i)=>{
+    let sum=0, worst=null;
+    ds.forEach(d=>{ const v=d.vals[i]; if(isGap(v)){ sum+=v; if(!worst||v<worst.v) worst={v,b:d.branch}; } });
+    return {label:p, value:+sum.toFixed(2), color: i<LIAB.length?css("--liab"):css("--asset"),
+      tip:`<b>${p}</b><br>Total shortfall: ${fmt(sum)}${worst?`<br>Largest: ${worst.b} (${fmt(worst.v)})`:""}`};
+  }).sort((a,b)=>a.value-b.value);
+  hbar($("shortfallChart"), rows, {padL:100, rowH:24, valueFmt:fmt});
+}
+
+function renderBranch(){
+  const d = DATA.find(x=>x.branch===selected);
+  $("branchName").textContent = `${d.branch} (GAP ${d.gap})`;
+  const rows = PARAMS.map((p,i)=>({label:(i<LIAB.length?"L · ":"A · ")+p, value:d.vals[i],
+    color: isGap(d.vals[i])?css("--neg"):css("--pos"), tip:`<b>${p}</b>: ${fmt(d.vals[i])}`}));
+  hbar($("branchChart"), rows, {padL:110, rowH:24, valueFmt:fmt});
+}
+
+/* ===== Table ===== */
+let sortKey = "gap", sortDir = -1;
+function renderTable(){
+  const q = $("search").value.trim().toLowerCase(), mg = +$("minGap").value, negOnly = $("negOnly").checked;
+  let rows = DATA.filter(d=>d.branch.toLowerCase().includes(q) && d.gap>=mg);
+  rows.sort((a,b)=>{
+    const va = sortKey==="branch"?a.branch: sortKey==="gap"?a.gap: a.vals[sortKey];
+    const vb = sortKey==="branch"?b.branch: sortKey==="gap"?b.gap: b.vals[sortKey];
+    return (va>vb?1:va<vb?-1:0)*sortDir;
+  });
+  const arrow = k => sortKey===k ? (sortDir>0?" ▲":" ▼") : "";
+  let h = `<thead><tr><th class="grp" style="background:transparent"></th><th class="grp l" colspan="${LIAB.length}">LIABILITY</th><th class="grp a" colspan="${ASSET.length}">ASSETS</th><th class="grp" style="background:transparent"></th></tr><tr>`;
+  h += `<th data-k="branch">Branch${arrow("branch")}</th>`;
+  PARAMS.forEach((p,i)=> h+=`<th data-k="${i}">${p}${arrow(i)}</th>`);
+  h += `<th data-k="gap">GAP NO${arrow("gap")}</th></tr></thead><tbody>`;
+  rows.forEach(d=>{
+    h += `<tr data-b="${d.branch}" class="${d.branch===selected?"sel":""}"><td>${d.branch}</td>`;
+    d.vals.forEach(v=>{ const c = isGap(v)?"neg":"pos"; h += (negOnly&&!isGap(v)) ? `<td></td>` : `<td class="${c}">${v.toFixed(2)}</td>`; });
+    h += `<td class="gap" style="background:${gapColor(d.gap)};color:#fff">${d.gap}</td></tr>`;
+  });
+  // totals row
+  h += `<tr style="font-weight:700;cursor:default"><td>Branches negative</td>`;
+  PARAMS.forEach((p,i)=> h+=`<td>${rows.filter(d=>isGap(d.vals[i])).length}</td>`);
+  h += `<td class="gap">${rows.length}</td></tr></tbody>`;
+  $("tbl").innerHTML = h;
+  $("tbl").querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{
+    const k = th.dataset.k==="branch"||th.dataset.k==="gap" ? th.dataset.k : +th.dataset.k;
+    if(sortKey===k) sortDir*=-1; else { sortKey=k; sortDir = k==="branch"?1:(k==="gap"?-1:1); }
+    renderTable();
+  });
+  $("tbl").querySelectorAll("tbody tr[data-b]").forEach(tr=>tr.onclick=()=>selectBranch(tr.dataset.b));
+}
+
+function selectBranch(b){
+  selected=b; $("branchSel").value=b; renderBranch(); renderGapChart(); renderTable();
+}
+
+function downloadCSV(){
+  const lines = [["Branch",...PARAMS,"GAP NO"].map(s=>`"${s}"`).join(",")];
+  DATA.forEach(d=>lines.push([`"${d.branch}"`,...d.vals,d.gap].join(",")));
+  const blob = new Blob([lines.join("\n")],{type:"text/csv"});
+  const a = document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="negative_parameters.csv"; a.click();
+}
+
+/* ===== Init ===== */
+$("branchSel").innerHTML = DATA.map(d=>`<option>${d.branch}</option>`).join("");
+$("branchSel").onchange = e=>selectBranch(e.target.value);
+["search","minGap","negOnly"].forEach(id=>$(id).addEventListener("input",renderTable));
+$("exclOutlier").onchange = renderShortfall;
+$("csvBtn").onclick = downloadCSV;
+function renderAll(){ renderKPIs(); renderGapChart(); renderParamCount(); renderShortfall(); renderBranch(); renderTable(); }
+renderAll();
+let rt; window.addEventListener("resize",()=>{clearTimeout(rt); rt=setTimeout(renderAll,150);});
+</script>
+</body>
+</html>
