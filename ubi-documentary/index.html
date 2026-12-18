@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Union Bank of India: The Origin Story (An Animated Comic Documentary)</title>
+<style>
+@font-face{font-family:'Bangers';src:url(fonts/bangers.woff2) format('woff2')}
+@font-face{font-family:'Marker';src:url(fonts/marker.woff2) format('woff2')}
+@font-face{font-family:'Grotesk';font-weight:300 700;src:url(fonts/grotesk.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:'Grotesk';font-weight:300 700;src:url(fonts/grotesk-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+20A0-20C4}
+:root{--ink:#121212;--red:#e8262e;--blue:#1f4fd1;--yellow:#ffd93b;--paper:#fff6e3;--pink:#ff4fd8;--violet:#7c5cff;--cyan:#22e1ff;--lime:#b6ff3b}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0b0b10;overflow:hidden;font-family:'Grotesk',system-ui,sans-serif}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+#stage{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--paper);transform-origin:center center;flex:none}
+.scene{position:absolute;inset:0;overflow:hidden;visibility:hidden}
+.bg{position:absolute;inset:-4%;}
+.a{position:absolute;transform:translate(var(--tx,0px),var(--ty,0px)) rotate(var(--r,0deg)) scale(var(--s,1));will-change:transform,opacity}
+.dots{background-image:radial-gradient(circle,rgba(0,0,0,.16) 1.7px,transparent 2px);background-size:13px 13px}
+.dots-w{background-image:radial-gradient(circle,rgba(255,255,255,.18) 1.7px,transparent 2px);background-size:13px 13px}
+.panel{position:absolute;border:6px solid var(--ink);box-shadow:9px 9px 0 var(--ink);overflow:hidden}
+.cap{background:var(--yellow);border:4px solid var(--ink);padding:8px 14px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;font-size:20px;color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.comic{font-family:'Bangers',Impact,sans-serif;letter-spacing:2px;color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:6px 6px 0 var(--ink)}
+.bubble{background:#fff;border:4px solid var(--ink);border-radius:28px;padding:14px 20px;font-family:'Marker',cursive;font-size:24px;line-height:1.25;color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.bubble::after{content:"";position:absolute;width:28px;height:28px;background:#fff;border-right:4px solid var(--ink);border-bottom:4px solid var(--ink);bottom:-17px;left:var(--tail,40px);transform:rotate(45deg) skew(12deg,12deg)}
+.sticker{background:linear-gradient(120deg,var(--pink),var(--violet) 55%,var(--cyan));color:#fff;border:4px solid #fff;border-radius:20px;padding:12px 22px;font-weight:700;font-size:26px;box-shadow:0 0 0 4px var(--ink),8px 10px 0 4px var(--ink);text-transform:lowercase;white-space:nowrap}
+.sticker.lime{background:var(--lime);color:var(--ink)}
+.chip{background:var(--ink);color:var(--lime);border-radius:999px;padding:7px 16px;font-weight:700;font-size:15px;letter-spacing:1.5px;text-transform:uppercase}
+.burst{display:flex;align-items:center;justify-content:center}
+.burst svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.burst span{position:relative;font-family:'Bangers';color:var(--ink);letter-spacing:2px;text-align:center;line-height:.95}
+.card{background:#fff;border:5px solid var(--ink);border-radius:16px;box-shadow:8px 8px 0 var(--ink)}
+.num{font-family:'Bangers';letter-spacing:2px}
+.label{font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+.grain{position:absolute;inset:0;pointer-events:none;z-index:50;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.28))}
+/* HUD */
+#hud{position:absolute;inset:0;z-index:60;pointer-events:none}
+#chapter{position:absolute;left:22px;top:20px}
+#brandtag{position:absolute;right:22px;top:22px;font-weight:700;font-size:13px;letter-spacing:2px;color:var(--ink);background:#fff;border:3px solid var(--ink);padding:5px 10px;box-shadow:4px 4px 0 var(--ink)}
+#cc{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:max-content;max-width:1060px;display:flex;align-items:flex-start;gap:12px;background:rgba(18,18,18,.9);color:#fff;border-radius:14px;padding:10px 18px;font-size:21px;line-height:1.3;font-weight:500;box-shadow:0 6px 0 rgba(0,0,0,.35);transition:none}
+#cc .who{flex:none;font-size:12px;font-weight:700;letter-spacing:1.5px;padding:4px 9px;border-radius:999px;margin-top:3px}
+#cc .who.P{background:var(--yellow);color:var(--ink)}
+#cc .who.N{background:linear-gradient(90deg,var(--pink),var(--cyan));color:#fff}
+#prog{position:absolute;left:0;bottom:0;height:6px;background:linear-gradient(90deg,var(--red),var(--yellow),var(--pink),var(--cyan));width:0}
+/* player UI */
+#ui{position:fixed;left:0;right:0;bottom:0;padding:12px 18px;display:flex;gap:14px;align-items:center;background:linear-gradient(transparent,rgba(0,0,0,.85));color:#fff;z-index:100;opacity:0;transition:opacity .3s}
+body:hover #ui,body.paused #ui{opacity:1}
+#ui button{background:var(--yellow);border:3px solid #111;border-radius:10px;font:700 15px 'Grotesk';padding:7px 14px;cursor:pointer;box-shadow:3px 3px 0 #111}
+#ui input{flex:1;accent-color:var(--pink)}
+#ui .t{font:600 14px 'Grotesk';min-width:96px;text-align:right}
+#start{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(10,10,16,.55);backdrop-filter:blur(2px)}
+#start button{font-family:'Bangers';font-size:44px;letter-spacing:3px;background:var(--yellow);color:var(--ink);border:6px solid var(--ink);padding:16px 40px;border-radius:18px;box-shadow:10px 10px 0 var(--ink);cursor:pointer}
+#start button small{display:block;font:600 15px 'Grotesk';letter-spacing:1px;margin-top:4px}
+body.render #ui,body.render #start{display:none}
+</style>
+<script src="timeline.js"></script>
+</head>
+<body class="paused">
+<div id="wrap"><div id="stage">
+
+<!-- ============ S1: COVER ============ -->
+<section class="scene" data-scene="s1">
+  <div class="bg" data-kb="1" style="background:repeating-conic-gradient(from 0deg at 50% 62%,#ffcc2e 0 7.5deg,#ff9b2e 7.5deg 15deg)" id="rays"></div>
+  <div class="bg dots" style="opacity:.6"></div>
+  <svg class="a" data-a="up" data-t="0.2" data-d="1.2" style="left:0;top:430px" width="1280" height="290" viewBox="0 0 1280 290">
+    <g fill="#1d1d2b" stroke="#121212" stroke-width="4">
+      <rect x="20" y="120" width="90" height="170"/><rect x="120" y="60" width="70" height="230"/><rect x="200" y="140" width="110" height="150"/>
+      <path d="M330 290V150h40v-30h40v30h40v140z"/><rect x="470" y="40" width="60" height="250"/><rect x="540" y="100" width="100" height="190"/>
+      <path d="M660 290V130q60-70 120 0v160z"/><rect x="800" y="70" width="80" height="220"/><rect x="890" y="150" width="120" height="140"/>
+      <rect x="1020" y="20" width="70" height="270"/><rect x="1100" y="110" width="80" height="180"/><rect x="1190" y="160" width="90" height="130"/>
+    </g>
+    <g fill="#ffd93b" opacity=".9">
+      <rect x="135" y="80" width="10" height="14"/><rect x="160" y="110" width="10" height="14"/><rect x="485" y="70" width="10" height="14"/><rect x="505" y="120" width="10" height="14"/>
+      <rect x="820" y="100" width="10" height="14"/><rect x="850" y="140" width="10" height="14"/><rect x="1035" y="50" width="10" height="14"/><rect x="1060" y="90" width="10" height="14"/>
+      <rect x="560" y="130" width="10" height="14"/><rect x="600" y="170" width="10" height="14"/><rect x="230" y="170" width="10" height="14"/><rect x="920" y="180" width="10" height="14"/>
+    </g>
+  </svg>
+  <div class="a cap" data-a="left" data-t="0.4" style="left:70px;top:86px;font-size:22px">Mumbai &middot; Today</div>
+  <div class="a" data-a="stamp" data-t="L0@0.42" style="left:0;width:1280px;top:150px;text-align:center">
+    <div class="comic" style="font-size:118px;line-height:.95;color:#fff;text-shadow:8px 8px 0 #121212">UNION BANK<br><span style="color:var(--red)">OF INDIA</span></div>
+  </div>
+  <div class="a" data-a="pop" data-t="L0@0.62" style="left:440px;top:418px;width:400px;--r0:-2deg">
+    <div style="background:var(--blue);color:#fff;border:5px solid var(--ink);box-shadow:7px 7px 0 var(--ink);text-align:center;padding:8px 0;font-family:'Bangers';font-size:40px;letter-spacing:4px;transform:rotate(-2deg)">THE ORIGIN STORY</div>
+  </div>
+  <div class="a" data-a="pop" data-t="L0@0.8" style="left:1060px;top:80px;width:160px;height:120px;background:#fff;border:5px solid var(--ink);box-shadow:6px 6px 0 var(--ink);text-align:center;padding-top:10px">
+    <div class="label" style="font-size:13px">Issue</div><div class="num" style="font-size:46px;line-height:1;color:var(--red)">#1</div><div class="label" style="font-size:12px">1919 &rarr; 2026</div>
+  </div>
+  <div class="a" data-a="pop" data-t="L1" style="left:50px;top:520px;--r0:-6deg"><div class="sticker">history class, but make it a comic</div></div>
+  <div class="a burst" data-a="stamp" data-t="L1@0.55" data-float="6" style="left:930px;top:270px;width:280px;height:200px" data-burst="#ff4fd8"><span style="font-size:58px;color:#fff;-webkit-text-stroke:2px #121212">LET'S<br>GO!</span></div>
+</section>
+
+<!-- ============ S2: 1919 ============ -->
+<section class="scene" data-scene="s2">
+  <div class="bg" style="background:#f3e2bf"></div><div class="bg dots" style="opacity:.5"></div>
+  <!-- big panel: street & building -->
+  <div class="panel a" data-a="left" data-t="0.3" style="left:40px;top:70px;width:690px;height:540px;background:linear-gradient(#e9c98f,#d8a866)">
+    <div class="bg" data-kb="1" style="inset:0">
+      <svg width="690" height="540" viewBox="0 0 690 540">
+        <rect x="0" y="420" width="690" height="120" fill="#a8743f"/>
+        <g stroke="#121212" stroke-width="5">
+          <rect x="95" y="110" width="500" height="320" fill="#f1dcb0"/>
+          <path d="M70 110 L345 20 L620 110Z" fill="#c75b39"/>
+          <rect x="95" y="110" width="500" height="34" fill="#7a3b22"/>
+          <g fill="#e8cfa0"><rect x="130" y="170" width="34" height="250"/><rect x="230" y="170" width="34" height="250"/><rect x="426" y="170" width="34" height="250"/><rect x="526" y="170" width="34" height="250"/></g>
+          <rect x="298" y="250" width="94" height="170" fill="#5b2c17"/>
+          <g fill="#7bb0c9"><rect x="178" y="190" width="40" height="60"/><rect x="474" y="190" width="40" height="60"/><rect x="178" y="290" width="40" height="60"/><rect x="474" y="290" width="40" height="60"/></g>
+        </g>
+        <text x="345" y="134" text-anchor="middle" font-family="Bangers" font-size="22" fill="#ffd93b" letter-spacing="3">UNION BANK OF INDIA</text>
+        <g stroke="#121212" stroke-width="4" fill="#3b3b3b"><rect x="20" y="440" width="150" height="50" rx="8" fill="#b23a2b"/><circle cx="55" cy="495" r="14"/><circle cx="135" cy="495" r="14"/><line x1="95" y1="440" x2="95" y2="380"/></g>
+      </svg>
+    </div>
+    <div class="a cap" data-a="left" data-t="0.9" style="left:16px;top:14px">Bombay &middot; 11 November 1919</div>
+  </div>
+  <!-- founder panel -->
+  <div class="panel a" data-a="right" data-t="L0@0.38" style="left:760px;top:70px;width:480px;height:330px;background:#ffcf5c">
+    <div class="bg dots"></div>
+    <svg class="a" data-a="up" data-t="L0@0.42" style="left:20px;top:40px" width="220" height="300" viewBox="0 0 220 300">
+      <g stroke="#121212" stroke-width="5" stroke-linejoin="round">
+        <path d="M30 300 Q40 190 110 180 Q180 190 190 300Z" fill="#f4f1ea"/>
+        <path d="M110 180 L110 300" fill="none"/>
+        <rect x="92" y="150" width="36" height="36" fill="#c98b5b"/>
+        <ellipse cx="110" cy="115" rx="48" ry="55" fill="#d69a68"/>
+        <path d="M58 95 Q60 35 110 40 Q165 35 165 95 Q150 72 110 76 Q72 72 58 95Z" fill="#e8262e"/>
+        <path d="M66 80 Q110 60 158 80 M70 64 Q110 48 152 64" fill="none" stroke="#9e1218"/>
+        <path d="M86 134 Q110 124 134 134 Q122 142 110 138 Q98 142 86 134Z" fill="#2a1a10"/>
+        <circle cx="92" cy="110" r="5" fill="#121212"/><circle cx="128" cy="110" r="5" fill="#121212"/>
+      </g>
+    </svg>
+    <div class="a bubble" data-a="pop" data-t="L0@0.6" style="left:220px;top:36px;width:240px;--tail:30px">A bank built by Indians, for Indians!</div>
+    <div class="a cap" data-a="up" data-t="L0@0.45" style="left:230px;top:236px;font-size:16px;background:#fff">Seth Sitaram Poddar<br><span style="font-weight:500;text-transform:none">Founder</span></div>
+  </div>
+  <!-- stamp panel -->
+  <div class="panel a" data-a="up" data-t="L0@0.78" style="left:760px;top:425px;width:480px;height:185px;background:var(--blue)">
+    <div class="bg dots-w"></div>
+    <div class="a" data-a="stamp" data-t="L0@0.84" style="left:40px;top:24px;--r0:-6deg;border:6px solid #fff;color:#fff;padding:6px 22px;font-family:'Bangers';font-size:60px;letter-spacing:4px;transform:rotate(-6deg)">EST. 1919</div>
+    <div class="a" data-a="fade" data-t="L0@0.9" style="left:300px;top:40px;color:#fff;font-weight:700;font-size:17px;line-height:1.3;width:160px">Union Bank of India is born</div>
+  </div>
+  <div class="a" data-a="pop" data-t="L1" style="left:120px;top:540px;--r0:-4deg"><div class="sticker">founder energy: unmatched</div></div>
+  <div class="a burst" data-a="stamp" data-t="L1@0.3" data-float="5" style="left:560px;top:470px;width:150px;height:140px" data-burst="#b6ff3b"><span style="font-size:72px">W</span></div>
+</section>
+
+<!-- ============ S3: 1921 ============ -->
+<section class="scene" data-scene="s3">
+  <div class="bg" data-kb="1" style="background:radial-gradient(circle at 30% 50%,#fff3c4,#f6b73c)"></div><div class="bg dots" style="opacity:.45"></div>
+  <div class="a comic" data-a="stamp" data-t="0.5" style="left:60px;top:60px;font-size:150px;color:var(--yellow)">1921</div>
+  <div class="panel a" data-a="up" data-t="L0@0.15" style="left:60px;top:250px;width:560px;height:360px;background:#fbe9c5">
+    <svg width="560" height="360" viewBox="0 0 560 360">
+      <g stroke="#121212" stroke-width="5">
+        <rect x="70" y="60" width="420" height="300" fill="#efe0c0"/>
+        <rect x="70" y="60" width="420" height="40" fill="#1f4fd1"/>
+        <g fill="#e2cfa6"><rect x="105" y="120" width="30" height="240"/><rect x="185" y="120" width="30" height="240"/><rect x="345" y="120" width="30" height="240"/><rect x="425" y="120" width="30" height="240"/></g>
+        <rect x="235" y="190" width="90" height="170" fill="#6a3a1c"/>
+      </g>
+      <text x="280" y="88" text-anchor="middle" font-family="Bangers" font-size="22" fill="#fff" letter-spacing="3">HEAD OFFICE &middot; BOMBAY</text>
+    </svg>
+    <div class="a" data-a="wipe" data-t="L0@0.35" data-d="0.4" style="left:0;top:250px;width:560px;height:16px;background:var(--red);border-top:3px solid #121212;border-bottom:3px solid #121212"></div>
+    <div class="a comic" data-a="stamp" data-t="L0@0.5" style="left:330px;top:180px;font-size:64px;color:var(--red);--r0:12deg">SNIP!</div>
+  </div>
+  <!-- spectacles + charkha panel -->
+  <div class="panel a" data-a="right" data-t="L0@0.4" style="left:660px;top:60px;width:560px;height:330px;background:#fff">
+    <div class="bg dots" style="opacity:.5"></div>
+    <svg class="a" style="left:40px;top:40px" width="220" height="120" viewBox="0 0 220 120">
+      <g fill="none" stroke="#121212" stroke-width="7" stroke-linecap="round">
+        <circle class="draw" data-t="L0@0.45" cx="60" cy="60" r="40"/><circle class="draw" data-t="L0@0.5" cx="160" cy="60" r="40"/>
+        <path class="draw" data-t="L0@0.55" d="M100 56 Q110 44 120 56 M20 52 L2 40 M200 52 L218 40"/>
+      </g>
+    </svg>
+    <svg class="a" data-spin="40" data-a="pop" data-t="L0@0.6" style="left:330px;top:40px" width="190" height="190" viewBox="-100 -100 200 200">
+      <g stroke="#121212" stroke-width="6" fill="none">
+        <circle r="88"/><circle r="14" fill="#e8262e"/>
+        <path d="M0-88V88M-88 0H88M-62-62L62 62M62-62L-62 62"/>
+      </g>
+    </svg>
+    <div class="a cap" data-a="up" data-t="L0@0.42" style="left:30px;top:196px;font-size:18px;white-space:nowrap">Opened by Mahatma Gandhi</div>
+    <div class="a" data-a="fade" data-t="L0@0.7" style="left:30px;top:270px;font-weight:700;font-size:16px;color:#1f4fd1;letter-spacing:1px">A SWADESHI BLESSING &amp; A MISSION STATEMENT</div>
+  </div>
+  <!-- Gen Z chat -->
+  <div class="a card" data-a="up" data-t="L1" style="left:700px;top:420px;width:470px;padding:16px 18px;border-radius:22px">
+    <div class="label" style="font-size:12px;color:#888">group chat &middot; now</div>
+    <div style="margin-top:8px;background:#e9e9f0;border-radius:18px 18px 18px 4px;padding:9px 14px;font-size:19px;width:max-content">wait, Gandhi ji opened their office??</div>
+    <div class="a" data-a="pop" data-t="L1@0.45" style="position:relative;margin:8px 0 0 auto;background:linear-gradient(90deg,var(--violet),var(--pink));color:#fff;border-radius:18px 18px 4px 18px;padding:9px 16px;font-size:20px;font-weight:700;width:max-content">ICONIC fr</div>
+  </div>
+</section>
+
+<!-- ============ S4: 1947 ============ -->
+<section class="scene" data-scene="s4">
+  <div class="bg" data-kb="1" style="background:linear-gradient(#ff9a3c 0 33%,#fffaf0 33% 66%,#2f9e4b 66%)"></div><div class="bg dots" style="opacity:.35"></div>
+  <div class="bg a" data-a="fade" data-t="0.3" style="background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.35) 0 6deg,transparent 6deg 12deg)"></div>
+  <div class="a burst" data-a="stamp" data-t="0.5" style="left:70px;top:60px;width:500px;height:300px" data-burst="#ffd93b"><span style="font-size:110px">1947<br><span style="font-size:58px;color:#e8262e">FREEDOM!</span></span></div>
+  <div class="panel a" data-a="right" data-t="L0@0.3" style="left:620px;top:70px;width:600px;height:400px;background:#121a2e">
+    <div class="bg dots-w"></div>
+    <div class="a chip" data-a="fade" data-t="L0@0.32" style="left:24px;top:22px">Branch network &middot; 1947</div>
+    <svg class="a" style="left:0;top:0" width="600" height="400" viewBox="0 0 600 400">
+      <g stroke="#22e1ff" stroke-width="3" stroke-dasharray="8 8" fill="none" opacity=".8">
+        <path class="draw" data-t="L0@0.55" d="M150 290 Q260 150 410 140"/><path class="draw" data-t="L0@0.55" d="M150 290 Q300 260 420 300"/><path class="draw" data-t="L0@0.55" d="M150 290 Q200 330 300 340"/>
+      </g>
+    </svg>
+    <div class="a pin" data-a="pop" data-t="L0@0.5" style="left:105px;top:240px"><div style="width:90px;height:90px;border-radius:50%;background:var(--yellow);border:5px solid #121212;display:flex;align-items:center;justify-content:center;font-family:Bangers;font-size:22px">SAURA-<br>SHTRA</div></div>
+    <div class="a" data-a="pop" data-t="L0@0.45" style="left:380px;top:100px;width:70px;height:70px;border-radius:50%;background:#e8262e;border:5px solid #fff"></div>
+    <div class="a" data-a="pop" data-t="L0@0.47" style="left:390px;top:265px;width:70px;height:70px;border-radius:50%;background:#e8262e;border:5px solid #fff"></div>
+    <div class="a" data-a="pop" data-t="L0@0.49" style="left:270px;top:305px;width:70px;height:70px;border-radius:50%;background:#e8262e;border:5px solid #fff"></div>
+    <div class="a label" data-a="fade" data-t="L0@0.5" style="left:470px;top:200px;color:#fff;font-size:18px">BOMBAY &times;3</div>
+    <div class="a" data-a="up" data-t="L0@0.42" style="left:28px;top:62px;color:#fff;text-align:left;width:200px"><div class="num" style="font-size:96px;line-height:1;color:var(--yellow)" data-count="4" data-t="L0@0.42">4</div><div class="label" style="font-size:14px">branches total</div></div>
+  </div>
+  <div class="a cap" data-a="up" data-t="L0@0.75" style="left:620px;top:500px;font-size:28px;background:#fff">A free nation needs credit.</div>
+  <div class="a cap" data-a="up" data-t="L0@0.82" style="left:620px;top:565px;font-size:22px">&hellip;and the bank is ready to grow.</div>
+  <svg class="a" data-a="up" data-t="L0@0.6" style="left:90px;top:400px" width="420" height="210" viewBox="0 0 420 210">
+    <g stroke="#121212" stroke-width="5" stroke-linejoin="round">
+      <rect x="10" y="170" width="70" height="30" fill="#ffd93b"/><rect x="100" y="140" width="70" height="60" fill="#ffd93b"/><rect x="190" y="100" width="70" height="100" fill="#ffd93b"/><rect x="280" y="50" width="70" height="150" fill="#ffd93b"/>
+      <path class="draw" data-t="L0@0.7" d="M20 150 L130 110 L220 70 L330 20 L400 10" fill="none" stroke="#e8262e" stroke-width="8"/>
+    </g>
+  </svg>
+</section>
+
+<!-- ============ S5: 1969 ============ -->
+<section class="scene" data-scene="s5">
+  <div class="bg" data-kb="1" style="background:#2b2b33"></div><div class="bg dots-w"></div>
+  <div class="a" data-a="spinin" data-t="0.4" data-d="1.1" style="left:60px;top:50px;width:640px;height:420px;background:#f4efe2;border:5px solid #121212;box-shadow:12px 12px 0 #000;padding:18px 24px;font-family:Georgia,serif;color:#121212">
+    <div style="display:flex;justify-content:space-between;border-bottom:3px double #121212;padding-bottom:6px;font-size:13px;font-weight:700;letter-spacing:1px"><span>BOMBAY EDITION</span><span>SATURDAY, 19 JULY 1969</span><span>PRICE 15 P.</span></div>
+    <div style="font-family:'Bangers';font-size:50px;text-align:center;letter-spacing:3px;margin:6px 0 2px">THE DAILY LEDGER</div>
+    <div style="border-top:3px solid #121212;border-bottom:3px solid #121212;padding:10px 0;font-family:Georgia,serif;font-weight:900;font-size:44px;line-height:1.02;text-align:center;text-transform:uppercase">14 Major Banks Nationalised</div>
+    <div style="display:flex;gap:16px;margin-top:12px;font-size:14px;line-height:1.35">
+      <div style="flex:1;column-count:2;column-gap:14px;text-align:justify">In a single stroke, the Government of India takes control of fourteen of the country's largest banks. Union Bank of India is among them. The stated aim: carry credit to farmers, small traders and villages.</div>
+      <div style="width:130px;height:96px;background:repeating-linear-gradient(45deg,#ccc 0 6px,#bbb 6px 12px);border:2px solid #121212"></div>
+    </div>
+  </div>
+  <div class="panel a" data-a="right" data-t="L0@0.35" style="left:740px;top:50px;width:480px;height:270px;background:#fff">
+    <div class="a chip" data-a="fade" data-t="L0@0.36" style="left:16px;top:14px">The 14 &middot; 1969</div>
+    <div id="banks14" style="position:absolute;left:22px;top:58px;display:grid;grid-template-columns:repeat(7,56px);gap:10px 6px"></div>
+  </div>
+  <div class="panel a" data-a="up" data-t="L0@0.62" style="left:740px;top:345px;width:480px;height:265px;background:#3fa34d">
+    <div class="bg dots"></div>
+    <svg class="a" data-a="up" data-t="L0@0.64" style="left:20px;top:30px" width="440" height="160" viewBox="0 0 440 160">
+      <g stroke="#121212" stroke-width="5" stroke-linejoin="round">
+        <path d="M10 150 L10 90 L60 50 L110 90 L110 150Z" fill="#ffd93b"/><rect x="45" y="105" width="30" height="45" fill="#7a3b22"/>
+        <rect x="160" y="80" width="120" height="70" fill="#fff"/><path d="M150 80 h140 l-15 -30 h-110z" fill="#e8262e"/><rect x="180" y="100" width="80" height="30" fill="#ffd93b"/>
+        <rect x="320" y="85" width="80" height="45" fill="#e8262e"/><rect x="380" y="60" width="40" height="40" fill="#e8262e"/>
+        <circle cx="345" cy="135" r="18" fill="#333"/><circle cx="405" cy="140" r="12" fill="#333"/>
+      </g>
+      <g font-family="Grotesk" font-weight="700" font-size="14" fill="#fff" text-anchor="middle"><text x="60" y="30">VILLAGES</text><text x="220" y="40">TRADERS</text><text x="370" y="40">FARMERS</text></g>
+    </svg>
+    <div class="a" data-a="stamp" data-t="L0@0.75" style="left:0;width:480px;top:198px;text-align:center"><span class="comic" style="font-size:44px">BANKING FOR BHARAT</span></div>
+  </div>
+  <div class="a burst" data-a="stamp" data-t="L1" data-float="6" style="left:110px;top:440px;width:420px;height:190px" data-burst="#ff4fd8"><span class="glitch" style="font-size:66px;color:#fff;-webkit-text-stroke:2px #121212">PLOT TWIST!</span></div>
+  <div class="a" data-a="pop" data-t="L1@0.45" style="left:470px;top:560px;--r0:5deg"><div class="sticker lime">public service mode: ON</div></div>
+</section>
+
+<!-- ============ S6: LEVEL UP ============ -->
+<section class="scene" data-scene="s6">
+  <div class="bg" style="background:linear-gradient(135deg,#1a1240,#2a0f3d 60%,#0d2b4a)"></div><div class="bg dots-w" style="opacity:.6"></div>
+  <div class="a comic" data-a="stamp" data-t="0.4" style="left:60px;top:58px;font-size:76px;color:var(--lime)">LEVEL UP!</div>
+  <div class="a" data-a="fade" data-t="0.6" style="left:64px;top:150px;width:1150px">
+    <div style="display:flex;justify-content:space-between;color:#fff;font-weight:700;font-size:14px;letter-spacing:1.5px"><span>XP &middot; UNION BANK OF INDIA</span><span id="xpval">0 / 100</span></div>
+    <div style="height:26px;border:4px solid #fff;border-radius:999px;margin-top:6px;overflow:hidden;background:rgba(255,255,255,.1)"><div id="xpbar" style="height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--cyan),var(--pink))"></div></div>
+  </div>
+  <div class="a" style="left:60px;top:250px;width:1160px;height:8px;background:#fff;border-radius:4px"></div>
+  <!-- four milestones -->
+  <div class="a card" data-a="up" data-t="L0@0.17" style="left:60px;top:300px;width:265px;height:300px;padding:18px">
+    <div class="num" style="font-size:64px;color:var(--red);line-height:1">1985</div>
+    <svg width="225" height="110" viewBox="0 0 225 110"><g stroke="#121212" stroke-width="4"><rect x="20" y="40" width="70" height="60" fill="#ffd93b"/><rect x="135" y="40" width="70" height="60" fill="#22e1ff"/><path d="M95 70h35m-10-10 10 10-10 10" fill="none"/></g></svg>
+    <div class="label" style="font-size:16px;margin-top:8px">Belgaum Bank</div><div style="font-size:15px;color:#444">absorbed into Union Bank</div>
+  </div>
+  <div class="a card" data-a="up" data-t="L0@0.3" style="left:355px;top:300px;width:265px;height:300px;padding:18px">
+    <div class="num" style="font-size:64px;color:var(--red);line-height:1">1999</div>
+    <svg width="225" height="110" viewBox="0 0 225 110"><g stroke="#121212" stroke-width="4" stroke-linejoin="round"><path d="M10 100 L70 30 L110 70 L150 20 L215 100Z" fill="#fff"/><path d="M70 30 L85 48 L60 50Z M150 20 L168 42 L136 40Z" fill="#cfe9ff"/></g></svg>
+    <div class="label" style="font-size:16px;margin-top:8px">Sikkim Bank</div><div style="font-size:15px;color:#444">taken over</div>
+  </div>
+  <div class="a card" data-a="up" data-t="L0@0.45" style="left:650px;top:300px;width:265px;height:300px;padding:18px">
+    <div class="num" style="font-size:64px;color:var(--red);line-height:1">2002</div>
+    <svg width="225" height="110" viewBox="0 0 225 110"><path d="M0 105H225M0 105V0" stroke="#121212" stroke-width="4"/><path class="draw" data-t="L0@0.5" d="M10 95 L50 80 L80 88 L120 55 L150 62 L190 20 L215 12" fill="none" stroke="#2f9e4b" stroke-width="7" stroke-linejoin="round"/></svg>
+    <div class="label" style="font-size:16px;margin-top:8px">Listed on the market</div><div style="font-size:15px;color:#444">initial public offering</div>
+  </div>
+  <div class="a card" data-a="up" data-t="L0@0.65" style="left:945px;top:300px;width:275px;height:300px;padding:18px">
+    <div class="num" style="font-size:64px;color:var(--red);line-height:1">2000s</div>
+    <svg width="235" height="110" viewBox="0 0 235 110"><g stroke="#121212" stroke-width="4"><rect x="10" y="30" width="70" height="70" fill="#f4e2b8"/><path d="M20 50h50M20 65h50M20 80h40" /><path d="M88 65h30m-10-10 10 10-10 10" fill="none"/><rect x="130" y="20" width="95" height="64" rx="6" fill="#1f4fd1"/><rect x="165" y="84" width="25" height="14" fill="#777"/><rect x="150" y="96" width="55" height="8" fill="#777"/></g><text x="177" y="58" font-family="Grotesk" font-weight="700" font-size="16" fill="#b6ff3b" text-anchor="middle">CBS</text></svg>
+    <div class="label" style="font-size:16px;margin-top:8px">Core banking</div><div style="font-size:15px;color:#444">ledgers to computers</div>
+  </div>
+  <div class="a" data-a="right" data-t="L0@0.5" style="left:880px;top:58px;background:#121212;color:#fff;border:3px solid var(--lime);border-radius:14px;padding:10px 16px;font-size:15px;box-shadow:0 0 22px rgba(182,255,59,.5)"><span style="color:var(--lime);font-weight:700">ACHIEVEMENT UNLOCKED</span><br>Listed on the stock market</div>
+</section>
+
+<!-- ============ S7: MERGER ============ -->
+<section class="scene" data-scene="s7">
+  <div class="bg" data-kb="1" style="background:repeating-conic-gradient(from 0deg at 50% 50%,#1f4fd1 0 8deg,#2a5ff0 8deg 16deg)"></div><div class="bg dots" style="opacity:.4"></div>
+  <div class="a cap" data-a="left" data-t="0.5" style="left:50px;top:60px;font-size:24px">1 April 2020 &middot; The big one</div>
+  <div class="a" data-a="merge" data-t="L0@0.25" data-mx="420" style="left:70px;top:140px;width:330px;">
+    <div class="card" style="padding:0;overflow:hidden;transform:rotate(-4deg)">
+      <div style="background:#e8262e;color:#fff;padding:10px 16px;font-family:Bangers;font-size:32px;letter-spacing:2px">ANDHRA BANK</div>
+      <div style="padding:14px 16px;font-size:16px;line-height:1.45"><b style="font-size:13px;letter-spacing:1px;color:#888">EST.</b> <span class="num" style="font-size:40px">1923</span><br><b>Machilipatnam</b><br>Founded by Dr. Bhogaraju Pattabhi Sitaramayya</div>
+    </div>
+  </div>
+  <div class="a" data-a="merge" data-t="L0@0.12" data-mx="0" style="left:475px;top:120px;width:330px;">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="background:#1f4fd1;color:#fff;padding:10px 16px;font-family:Bangers;font-size:32px;letter-spacing:2px;border-bottom:4px solid #121212">UNION BANK OF INDIA</div>
+      <div style="padding:14px 16px;font-size:16px;line-height:1.45"><b style="font-size:13px;letter-spacing:1px;color:#888">EST.</b> <span class="num" style="font-size:40px">1919</span><br><b>Bombay</b><br>Founded by Seth Sitaram Poddar</div>
+    </div>
+  </div>
+  <div class="a" data-a="merge" data-t="L0@0.45" data-mx="-420" style="left:880px;top:140px;width:330px;">
+    <div class="card" style="padding:0;overflow:hidden;transform:rotate(4deg)">
+      <div style="background:#2f9e4b;color:#fff;padding:10px 16px;font-family:Bangers;font-size:32px;letter-spacing:2px">CORPORATION BANK</div>
+      <div style="padding:14px 16px;font-size:16px;line-height:1.45"><b style="font-size:13px;letter-spacing:1px;color:#888">EST.</b> <span class="num" style="font-size:40px">1906</span><br><b>Udupi</b><br>One of India's oldest banks</div>
+    </div>
+  </div>
+  <div class="a" data-a="flash" data-t="L0@0.72" style="inset:0;background:#fff"></div>
+  <div class="a burst" data-a="stamp" data-t="L0@0.72" style="left:360px;top:100px;width:560px;height:320px" data-burst="#ffd93b"><span style="font-size:120px;color:#e8262e;-webkit-text-stroke:3px #121212">KA-BOOM!</span></div>
+  <div class="a" data-a="up" data-t="L0@0.82" style="left:180px;top:440px;width:920px;display:flex;gap:20px;justify-content:center">
+    <div class="cap" style="font-size:26px;background:#fff">3 legacies</div>
+    <div class="cap" style="font-size:26px;background:#fff"><span class="num" style="font-size:30px" data-count="300" data-t="L0@0.85">300</span>+ years combined</div>
+    <div class="cap" style="font-size:26px">1 bank</div>
+  </div>
+  <div class="a" data-a="pop" data-t="L1" style="left:420px;top:540px;--r0:-3deg"><div class="sticker" style="font-size:30px">the ultimate squad-up</div></div>
+</section>
+
+<!-- ============ S8: PRESENT ============ -->
+<section class="scene" data-scene="s8">
+  <div class="bg" style="background:#f2f4fb"></div><div class="bg" style="background-image:linear-gradient(rgba(31,79,209,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(31,79,209,.08) 1px,transparent 1px);background-size:40px 40px"></div>
+  <div class="a comic" data-a="stamp" data-t="0.4" style="left:50px;top:62px;font-size:64px;color:var(--blue)">THE PRESENT</div>
+  <div class="a chip" data-a="fade" data-t="0.8" style="left:420px;top:84px">Live stats &middot; public disclosures</div>
+  <div class="a card" data-a="up" data-t="L0@0.17" style="left:50px;top:160px;width:280px;height:190px;padding:18px">
+    <div class="label" style="font-size:13px;color:#666">Branches</div>
+    <div class="num" style="font-size:72px;color:var(--blue);line-height:1.1" data-count="8697" data-t="L0@0.17" data-dc="2.2">8,697</div>
+    <div style="font-size:14px;color:#555">across India &amp; overseas (Mar 2026)</div>
+  </div>
+  <div class="a card" data-a="up" data-t="L0@0.27" style="left:350px;top:160px;width:280px;height:190px;padding:18px">
+    <div class="label" style="font-size:13px;color:#666">Employees</div>
+    <div class="num" style="font-size:72px;color:var(--red);line-height:1.1"><span data-count="73800" data-t="L0@0.27" data-dc="2.2">73,800</span>+</div>
+    <div style="font-size:14px;color:#555">people on the team</div>
+  </div>
+  <div class="a card" data-a="up" data-t="L0@0.4" style="left:50px;top:372px;width:580px;height:200px;padding:18px;background:#121212;color:#fff">
+    <div class="label" style="font-size:13px;color:#aaa">Global business</div>
+    <div class="num" style="font-size:66px;color:var(--lime);line-height:1.15;white-space:nowrap">&#8377;<span data-count="22.9" data-dec="1" data-t="L0@0.4" data-dc="2.2">22.9</span> lakh crore</div>
+    <div style="font-size:14px;color:#bbb">deposits + advances, FY2024-25</div>
+  </div>
+  <!-- world reach -->
+  <div class="panel a" data-a="right" data-t="L0@0.55" style="left:665px;top:160px;width:565px;height:300px;background:#0f1530">
+    <div class="bg dots-w" style="opacity:.5"></div>
+    <div class="a chip" style="left:16px;top:14px;background:#fff;color:#121212">Global footprint</div>
+    <svg class="a" style="left:0;top:0" width="565" height="300" viewBox="0 0 565 300">
+      <g fill="none" stroke="#22e1ff" stroke-width="3" stroke-dasharray="6 7">
+        <path class="draw" data-t="L0@0.62" d="M300 160 Q250 120 220 190"/><path class="draw" data-t="L0@0.66" d="M300 160 Q420 170 470 250"/><path class="draw" data-t="L0@0.7" d="M300 160 Q210 70 110 110"/>
+      </g>
+      <g font-family="Grotesk" font-weight="700" font-size="15" fill="#fff">
+        <circle cx="300" cy="160" r="12" fill="#ffd93b" stroke="#121212" stroke-width="3"/><text x="318" y="166">MUMBAI (HQ)</text>
+        <circle class="pinc" cx="220" cy="190" r="9" fill="#ff4fd8"/><text x="160" y="218">DUBAI</text>
+        <circle class="pinc" cx="470" cy="250" r="9" fill="#ff4fd8"/><text x="420" y="282">SYDNEY</text>
+        <circle class="pinc" cx="110" cy="110" r="9" fill="#ff4fd8"/><text x="40" y="140">LONDON (UK ARM)</text>
+      </g>
+    </svg>
+  </div>
+  <div class="a cap" data-a="up" data-t="L0@0.85" style="left:665px;top:485px;font-size:19px;background:#fff">Majority owner: Government of India</div>
+  <!-- glow up meme -->
+  <div class="a" data-a="pop" data-t="L1" style="left:300px;top:150px;width:680px;height:420px;background:#fff;border:6px solid #121212;box-shadow:12px 12px 0 #121212;border-radius:18px;overflow:hidden;z-index:5">
+    <div style="display:flex;height:100%">
+      <div style="flex:1;background:#d9c49b;display:flex;flex-direction:column;align-items:center;justify-content:center;border-right:6px solid #121212;filter:sepia(.6)">
+        <div class="label" style="font-size:16px">1919</div><div class="num" style="font-size:110px;line-height:1">1</div><div class="label" style="font-size:18px">office</div>
+      </div>
+      <div style="flex:1;background:linear-gradient(140deg,var(--violet),var(--pink));color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center">
+        <div class="label" style="font-size:16px">2026</div><div class="num" style="font-size:110px;line-height:1">8,697</div><div class="label" style="font-size:18px">branches</div>
+      </div>
+    </div>
+    <div class="sticker lime" style="position:absolute;left:50%;top:22px;transform:translateX(-50%) rotate(-3deg)">the glow-up is real</div>
+  </div>
+</section>
+
+<!-- ============ S9: DIGITAL ============ -->
+<section class="scene" data-scene="s9">
+  <div class="bg" style="background:linear-gradient(#090418,#2a0b4a 55%,#ff4fd8 100%)"></div>
+  <div class="a" id="grid" style="left:-320px;top:430px;width:1920px;height:600px;transform-origin:50% 0;background-image:linear-gradient(#22e1ff 2px,transparent 2px),linear-gradient(90deg,#22e1ff 2px,transparent 2px);background-size:80px 80px;opacity:.55"></div>
+  <div class="a" style="left:540px;top:310px;width:200px;height:200px;border-radius:50%;background:linear-gradient(#ffd93b,#ff4fd8);box-shadow:0 0 80px #ff4fd8;opacity:.9;clip-path:inset(0 0 40% 0)"></div>
+  <div class="a comic" data-a="stamp" data-t="0.4" style="left:50px;top:60px;font-size:70px;color:var(--cyan)">CHAPTER: DIGITAL</div>
+  <!-- phone -->
+  <div class="a" data-a="up" data-t="L0@0.12" data-float="6" style="left:90px;top:160px;width:250px;height:440px;background:#121212;border-radius:38px;border:5px solid #fff;padding:14px;box-shadow:0 0 40px rgba(34,225,255,.5)">
+    <div style="height:100%;border-radius:26px;background:linear-gradient(160deg,#1f4fd1,#7c5cff);padding:18px 16px;color:#fff">
+      <div style="font-weight:700;font-size:13px;opacity:.8">mobile banking</div>
+      <div style="font-family:Bangers;font-size:42px;letter-spacing:2px">VYOM</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px">
+        <div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div><div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div><div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div>
+        <div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div><div style="height:52px;border-radius:12px;background:rgba(182,255,59,.6)"></div><div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div>
+        <div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div><div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div><div style="height:52px;border-radius:12px;background:rgba(255,255,255,.2)"></div>
+      </div>
+      <div style="margin-top:16px;font-weight:700;font-size:14px">100s of services</div>
+      <div style="font-size:11px;opacity:.7;margin-top:30px">illustrative screen</div>
+    </div>
+  </div>
+  <div class="a" data-a="right" data-t="L0@0.32" style="left:370px;top:200px;width:330px;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);border:3px solid #121212">
+    <div class="label" style="font-size:11px;color:#888">UPI &middot; just now</div><div style="font-weight:700;font-size:19px">&#8377;500 sent &#10003;</div><div style="font-size:13px;color:#555">done in seconds</div>
+  </div>
+  <div class="a" data-a="right" data-t="L0@0.4" style="left:400px;top:300px;width:300px;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);border:3px solid #121212">
+    <div class="label" style="font-size:11px;color:#888">UPI &middot; just now</div><div style="font-weight:700;font-size:19px">&#8377;1,200 received</div>
+  </div>
+  <!-- metaverse -->
+  <div class="a" data-a="zoom" data-t="L0@0.58" data-float="8" style="left:760px;top:150px;width:460px;height:260px;border:4px solid var(--cyan);border-radius:22px;background:rgba(10,5,30,.7);box-shadow:0 0 40px var(--cyan),inset 0 0 30px rgba(34,225,255,.3);color:#fff;padding:22px">
+    <div class="chip" style="display:inline-block;background:var(--pink);color:#fff">2022 &middot; metaverse</div>
+    <div class="glitch" style="font-family:Bangers;font-size:86px;letter-spacing:4px;line-height:1;margin-top:12px;color:#fff;text-shadow:4px 0 var(--pink),-4px 0 var(--cyan)">UNI-VERSE</div>
+    <div style="font-size:18px;margin-top:8px">A virtual lounge in the metaverse,<br><b style="color:var(--lime)">a first for an Indian bank</b></div>
+  </div>
+  <div class="a" data-a="pop" data-t="L1" style="left:800px;top:460px;--r0:4deg"><div class="sticker lime" style="font-size:30px">okay, that's lowkey cool</div></div>
+</section>
+
+<!-- ============ S10: OUTRO ============ -->
+<section class="scene" data-scene="s10">
+  <div class="bg" style="background:var(--paper)"></div><div class="bg dots"></div>
+  <div class="a comic" data-a="stamp" data-t="0.3" style="left:0;width:1280px;text-align:center;top:52px;font-size:62px;color:var(--red)">1919 &rarr; TODAY</div>
+  <div id="recap" style="position:absolute;left:40px;top:150px;width:1200px;height:300px"></div>
+  <div class="a" data-a="up" data-t="L0@0.7" style="left:0;width:1280px;top:440px;text-align:center;font-weight:700;font-size:26px;color:var(--ink)">The next page belongs to the next generation.</div>
+  <div class="a" data-a="stamp" data-t="L1" style="left:760px;top:480px;--r0:-4deg"><div style="background:var(--yellow);border:5px solid #121212;box-shadow:8px 8px 0 #121212;padding:8px 26px;font-family:Bangers;font-size:54px;letter-spacing:3px;transform:rotate(-4deg)">TO BE CONTINUED&hellip;</div></div>
+  <div class="a" data-a="fade" data-t="L0@0.85" style="left:60px;top:500px;width:640px;font-size:13px;line-height:1.45;color:#333;background:rgba(255,255,255,.8);padding:10px 14px;border:2px solid #121212;border-radius:8px">
+    <b>An independent educational animation.</b> Not affiliated with, sponsored or endorsed by Union Bank of India. Figures from the bank's public disclosures (FY2024-25 and FY2025-26). Narration uses synthetic voices. Illustrations are artistic interpretations.
+  </div>
+</section>
+
+<div class="grain"></div>
+<div id="hud">
+  <div id="chapter" class="chip" style="font-size:14px"></div>
+  <div id="brandtag">THE ORIGIN STORY &middot; A COMIC DOC</div>
+  <div id="cc"><span class="who P">NARRATOR</span><span class="txt"></span></div>
+  <div id="prog"></div>
+</div>
+</div></div>
+
+<div id="ui"><button id="pp">Play</button><input id="seek" type="range" min="0" max="1000" value="0"><span class="t" id="tm">0:00</span></div>
+<div id="start"><button id="go">&#9654; PLAY THE DOCUMENTARY<small>about 4&frac12; minutes &middot; sound on</small></button></div>
+<audio id="audio" src="soundtrack.mp3" preload="auto"></audio>
+
+<script>
+(function(){
+const TL = window.TIMELINE, stage = document.getElementById('stage');
+const RENDER = /[?&]render=1/.test(location.search);
+if (RENDER) document.body.classList.add('render');
+const CHAPTERS = {s1:'Issue #1 · Cover',s2:'Ch. 01 · 1919',s3:'Ch. 02 · 1921',s4:'Ch. 03 · 1947',s5:'Ch. 04 · 1969',s6:'Ch. 05 · 1985–2002',s7:'Ch. 06 · 2020',s8:'Ch. 07 · Today',s9:'Next · Digital',s10:'Recap'};
+
+// ---------- build helper content ----------
+// 14 bank icons, one highlighted
+const b14 = document.getElementById('banks14');
+for (let i=0;i<14;i++){
+  const d=document.createElement('div'); d.className='a'; d.dataset.a='pop'; d.dataset.t='L0@'+(0.38+i*0.012).toFixed(3);
+  d.style.position='relative';
+  const hi = i===9;
+  d.innerHTML=`<svg width="56" height="64" viewBox="0 0 56 64"><g stroke="#121212" stroke-width="3"><path d="M4 22 L28 6 L52 22Z" fill="${hi?'#e8262e':'#ddd'}"/><rect x="6" y="22" width="44" height="34" fill="${hi?'#ffd93b':'#f4f4f4'}"/><path d="M14 28v22M28 28v22M42 28v22"/><rect x="2" y="56" width="52" height="6" fill="${hi?'#e8262e':'#ccc'}"/></g></svg>`+(hi?'<div style="position:absolute;left:-14px;top:66px;width:84px;text-align:center;font:700 11px Grotesk;background:#121212;color:#b6ff3b;border-radius:6px;padding:2px 0">UNION BANK</div>':'');
+  b14.appendChild(d);
+}
+// recap timeline
+const recap=[['1919','Founded in Bombay'],['1921','Gandhi opens HQ'],['1947','4 branches'],['1969','Nationalised'],['2002','Listed'],['2020','3-bank merger'],['Today','~8,700 branches']];
+const rc=document.getElementById('recap');
+rc.innerHTML='<div style="position:absolute;left:40px;right:40px;top:118px;height:8px;background:#121212;border-radius:4px"></div>';
+recap.forEach((r,i)=>{
+  const d=document.createElement('div'); d.className='a'; d.dataset.a='pop'; d.dataset.t='L0@'+(0.05+i*0.08).toFixed(2);
+  d.style.cssText=`left:${i*171}px;top:${i%2?150:0}px;width:160px;text-align:center`;
+  const colors=['#ffd93b','#fff','#ff9a3c','#2f9e4b','#22e1ff','#e8262e','#ff4fd8'];
+  d.innerHTML=`<div style="background:${colors[i]};border:4px solid #121212;box-shadow:5px 5px 0 #121212;padding:8px 6px;border-radius:10px"><div class="num" style="font-size:38px;line-height:1">${r[0]}</div><div style="font-weight:700;font-size:14px">${r[1]}</div></div>`;
+  rc.appendChild(d);
+});
+// burst polygons
+document.querySelectorAll('[data-burst]').forEach(el=>{
+  const n=14, pts=[];
+  for(let i=0;i<n*2;i++){const a=i/(n*2)*Math.PI*2-Math.PI/2, r=i%2?0.72:1, j=i%2?0:((i*37)%11)/60; pts.push(((50+50*(r-j)*Math.cos(a))).toFixed(1)+','+((50+50*(r-j)*Math.sin(a))).toFixed(1));}
+  el.insertAdjacentHTML('afterbegin',`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${pts.join(' ')}" fill="#121212" transform="translate(3,4)"/><polygon points="${pts.join(' ')}" fill="${el.dataset.burst}" stroke="#121212" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`);
+});
+
+// ---------- engine ----------
+const scenes = TL.scenes.map((s,i)=>{
+  const el = stage.querySelector(`[data-scene="${s.id}"]`);
+  return {...s, el, z:i+1, items:[], draws:[], counts:[], kb:[...el.querySelectorAll('[data-kb]')], floats:[...el.querySelectorAll('[data-float]')], spins:[...el.querySelectorAll('[data-spin]')]};
+});
+function parseT(str, sc){
+  if(str==null) return 0; str=String(str);
+  let m=str.match(/^L(\d+)(?:@([\d.]+))?(?:([+-][\d.]+))?$/);
+  if(m){const L=sc.lines[+m[1]]; return L.start + (m[2]?L.dur*parseFloat(m[2]):0) + (m[3]?parseFloat(m[3]):0);}
+  return parseFloat(str);
+}
+scenes.forEach(sc=>{
+  sc.el.style.zIndex=sc.z;
+  sc.el.querySelectorAll('[data-a]').forEach(el=>sc.items.push({el,a:el.dataset.a,t:parseT(el.dataset.t,sc),d:parseFloat(el.dataset.d||({fade:.6,wipe:.5,flash:.6,merge:1.2,spinin:1.1}[el.dataset.a]||.55)),r0:parseFloat(getComputedStyle(el).getPropertyValue('--r0'))||0}));
+  sc.el.querySelectorAll('.draw').forEach(el=>{const L=el.getTotalLength(); el.style.strokeDasharray=el.getAttribute('stroke-dasharray')?null:L; sc.draws.push({el,L,t:parseT(el.dataset.t,sc),dash:!!el.closest('[stroke-dasharray]')});});
+  sc.el.querySelectorAll('[data-count]').forEach(el=>sc.counts.push({el,to:parseFloat(el.dataset.count),dec:+(el.dataset.dec||0),t:parseT(el.dataset.t,sc),d:parseFloat(el.dataset.dc||1.4)}));
+  sc.el.querySelectorAll('.pinc').forEach(el=>{});
+});
+const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eOut=p=>1-Math.pow(1-p,3);
+const eBack=p=>{const c=1.9;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2);};
+function applyItem(it,tl){
+  const p=clamp((tl-it.t)/it.d), s=it.el.style;
+  let o=1,tx=0,ty=0,sc=1,r=it.r0;
+  switch(it.a){
+    case 'pop': o=clamp(p*3); sc=p<=0?0.2:0.2+0.8*eBack(p); break;
+    case 'up': o=clamp(p*1.6); ty=40*(1-eOut(p)); break;
+    case 'left': o=clamp(p*1.6); tx=-90*(1-eOut(p)); break;
+    case 'right': o=clamp(p*1.6); tx=90*(1-eOut(p)); break;
+    case 'fade': o=eOut(p); break;
+    case 'zoom': o=clamp(p*2); sc=0.6+0.4*eOut(p); break;
+    case 'stamp': o=clamp(p*4); sc=1+1.4*(1-eOut(p)); r=it.r0+(1-eOut(p))*-8; break;
+    case 'spinin': o=clamp(p*3); sc=0.05+0.95*eOut(p); r=-720*(1-eOut(p))-3; break;
+    case 'wipe': s.clipPath=`inset(0 ${100-eOut(p)*100}% 0 0)`; break;
+    case 'flash': o=p<=0||p>=1?0:Math.sin(p*Math.PI)*0.95; break;
+    case 'merge': { // cards slide in, then fly together and fade at the boom
+      const p2=clamp((tl-it.t)/0.7), boom=it.el.closest('.scene')&&it.boom;
+      o=clamp(p2*2); ty=60*(1-eOut(p2));
+      const mp=clamp((tl-it.boomT)/0.5); tx=parseFloat(it.el.dataset.mx)*eOut(mp); sc=1-0.4*eOut(mp); o*= 1-clamp((tl-it.boomT-0.35)/0.2);
+      break; }
+  }
+  s.opacity=o; s.setProperty('--tx',tx+'px'); s.setProperty('--ty',ty+'px'); s.setProperty('--s',sc); s.setProperty('--r',r+'deg');
+}
+// merge cards: boom time = flash time
+scenes.forEach(sc=>{const fl=sc.items.find(i=>i.a==='flash'); sc.items.forEach(i=>{if(i.a==='merge') i.boomT=(fl?fl.t:999)-0.45;});});
+
+const cc=document.getElementById('cc'), ccWho=cc.querySelector('.who'), ccTxt=cc.querySelector('.txt'), chap=document.getElementById('chapter'), prog=document.getElementById('prog');
+// caption chunks
+scenes.forEach(sc=>sc.lines.forEach(L=>{
+  const parts=L.text.split(/(?<=[.!?:])\s+/); const chunks=[]; let cur='';
+  parts.forEach(pt=>{ if((cur+' '+pt).trim().length>95 && cur){chunks.push(cur.trim());cur=pt;} else cur+=' '+pt; }); if(cur.trim())chunks.push(cur.trim());
+  const tot=chunks.reduce((a,c)=>a+c.length,0); let acc=0;
+  L.chunks=chunks.map(c=>{const st=L.start+L.dur*acc/tot; acc+=c.length; return {c,st,en:L.start+L.dur*acc/tot};});
+}));
+const xpbar=document.getElementById('xpbar'), xpval=document.getElementById('xpval'), grid=document.getElementById('grid');
+
+function render(t){
+  let active=null;
+  scenes.forEach((sc,i)=>{
+    const next=scenes[i+1], tl=t-sc.start;
+    const vis = t>=sc.start && (!next || t<next.start+0.7);
+    sc.el.style.visibility=vis?'visible':'hidden';
+    if(!vis) return;
+    if(t<sc.start+sc.dur) active=sc;
+    // entrance wipe (diagonal comic page turn)
+    const wp=i===0?1:clamp(tl/0.7), X=eOut(wp)*140;
+    sc.el.style.clipPath = wp>=1?'none':`polygon(0 0, ${X}% 0, ${X-30}% 100%, 0 100%)`;
+    sc.items.forEach(it=>applyItem(it,tl));
+    sc.draws.forEach(d=>{const p=eOut(clamp((tl-d.t)/1.0)); if(d.dash){d.el.style.opacity=p>0?1:0; d.el.style.clipPath=`inset(0 ${100-p*100}% 0 0)`;} else d.el.style.strokeDashoffset=d.L*(1-p);});
+    sc.counts.forEach(c=>{const p=eOut(clamp((tl-c.t)/c.d)); const v=c.to*p; c.el.textContent=c.dec?v.toFixed(c.dec):Math.round(v).toLocaleString('en-IN');});
+    sc.kb.forEach(el=>el.style.transform=`scale(${1+0.05*clamp(tl/sc.dur)})`);
+    sc.floats.forEach(el=>{const a=parseFloat(el.dataset.float); el.style.marginTop=(Math.sin(t*2.2+el.offsetLeft)*a)+'px';});
+    sc.spins.forEach(el=>el.style.rotate=(tl*parseFloat(el.dataset.spin))+'deg');
+    if(sc.id==='s1') document.getElementById('rays').style.rotate=(tl*3)+'deg';
+    if(sc.id==='s6'){const L=sc.lines[0]; const p=clamp((tl-L.start)/(L.dur*0.85)); xpbar.style.width=(p*100)+'%'; xpval.textContent=Math.round(p*100)+' / 100';}
+    if(sc.id==='s9'){grid.style.transform=`perspective(500px) rotateX(62deg)`; grid.style.backgroundPosition=`0 ${(tl*60)%80}px`;}
+    sc.el.querySelectorAll('.glitch').forEach(g=>{const k=Math.floor(t*12)%17===0; g.style.transform=k?`translate(${(Math.sin(t*99)*5).toFixed(1)}px,0) skewX(${(Math.cos(t*77)*8).toFixed(1)}deg)`:'none';});
+  });
+  // HUD
+  if(active){
+    chap.textContent=CHAPTERS[active.id];
+    const tl=t-active.start; let shown=null;
+    active.lines.forEach(L=>L.chunks.forEach(ch=>{ if(tl>=ch.st-0.05 && tl<ch.en+0.25) shown={L,ch}; }));
+    if(shown){cc.style.opacity=1; ccWho.className='who '+shown.L.who; ccWho.textContent=shown.L.who==='P'?'NARRATOR':'CO-HOST'; ccTxt.textContent=shown.ch.c;}
+    else cc.style.opacity=0;
+  }
+  prog.style.width=(clamp(t/TL.total)*100)+'%';
+}
+window.renderAt=render; window.TOTAL=TL.total;
+
+// ---------- live player ----------
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720); stage.style.transform=`scale(${s})`;}
+addEventListener('resize',fit); fit();
+render(0.0001);
+if(RENDER) return;
+const audio=document.getElementById('audio'), pp=document.getElementById('pp'), seek=document.getElementById('seek'), tm=document.getElementById('tm');
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+function loop(){render(audio.currentTime); seek.value=audio.currentTime/TL.total*1000; tm.textContent=fmt(audio.currentTime)+' / '+fmt(TL.total); requestAnimationFrame(loop);}
+document.getElementById('go').onclick=()=>{document.getElementById('start').remove(); audio.play(); document.body.classList.remove('paused'); requestAnimationFrame(loop);};
+pp.onclick=()=>{ if(audio.paused){audio.play();document.body.classList.remove('paused');pp.textContent='Pause';} else {audio.pause();document.body.classList.add('paused');pp.textContent='Play';} };
+audio.onplay=()=>pp.textContent='Pause';
+seek.oninput=()=>{audio.currentTime=seek.value/1000*TL.total; render(audio.currentTime);};
+})();
+</script>
+</body>
+</html>
